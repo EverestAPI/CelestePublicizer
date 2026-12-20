@@ -14,8 +14,8 @@
         <Authors>EverestAPI</Authors>
         <Copyright>Copyright (c) 2024 EverestAPI</Copyright>
         <RepositoryUrl>https://github.com/EverestAPI/CelestePublicizer</RepositoryUrl>
-        
-        <PackageType>Template</PackageType>
+        <DevelopmentDependency>true</DevelopmentDependency>
+
         <PackageId>CelesteMod.Publicizer</PackageId>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageTags>publicizer;celeste;mod;game</PackageTags>
@@ -24,32 +24,31 @@
         <PackageProjectUrl>https://github.com/EverestAPI/CelestePublicizer/blob/master/CelesteMod.Publicizer</PackageProjectUrl>
         <PackageReleaseNotes>Automated release.</PackageReleaseNotes>
 
-        <IncludeContentInPack>true</IncludeContentInPack>
-        <IncludeBuildOutput>false</IncludeBuildOutput>
-        <ContentTargetFolders>content</ContentTargetFolders>
-        <NoDefaultExcludes>true</NoDefaultExcludes>
+        <!-- see https://learn.microsoft.com/en-us/visualstudio/msbuild/tutorial-custom-task-code-generation#package-the-task-for-distribution -->
+        <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);CopyProjectReferencesToPackage</TargetsForTfmSpecificBuildOutput>
+        <BuildOutputTargetFolder>tasks</BuildOutputTargetFolder>
+        <NoWarn>$(NoWarn);NU5100</NoWarn>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="System.Runtime.Loader" Version="4.3.0" />
-        <PackageReference Include="Microsoft.Build.Framework" Version="15.1.548"/>
-        <PackageReference Include="Microsoft.Build.Utilities.Core" Version="15.1.548"/>
-        <PackageReference Include="AsmResolver.DotNet" Version="6.0.0-beta.1" />
+        <PackageReference Include="Microsoft.Build.Framework" Version="15.1.548" PrivateAssets="all" ExcludeAssets="runtime"/>
+        <PackageReference Include="Microsoft.Build.Utilities.Core" Version="15.1.548" PrivateAssets="all" ExcludeAssets="runtime"/>
+        <PackageReference Include="AsmResolver.DotNet" Version="6.0.0-beta.1" PrivateAssets="all"/>
     </ItemGroup>
 
     <ItemGroup>
         <EmbeddedResource Include="Assets\**\*" />
-        <Content Include="$(MSBuildProjectName).props" Pack="true" PackagePath="build"/>
-        <None Include="..\README.md;icon.png" Pack="true" PackagePath="\"/>
+        <Content Include="$(MSBuildProjectName).props" PackagePath="build\$(PackageId).props"/>
+        <Content Include="..\README.md;icon.png" PackagePath="\"/>
+
+        <Compile Remove="IgnoreCelesteAccessChecks.cs"/>
+        <Content Include="IgnoreCelesteAccessChecks.cs" Pack="true" PackagePath="contentFiles/cs/any" BuildAction="Compile"/>
     </ItemGroup>
 
-    <Target Name="PackTaskDependencies" BeforeTargets="GenerateNuspec">
+    <Target Name="CopyProjectReferencesToPackage" DependsOnTargets="ResolveReferences">
         <ItemGroup>
-            <_PackageFiles Include="$(OutputPath)CelesteMod.Publicizer.dll;$(OutputPath)AsmResolver*.dll">
-                <PackagePath>build</PackagePath>
-                <Visible>false</Visible>
-                <BuildAction>Content</BuildAction>
-            </_PackageFiles>
+            <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths)" TargetPath="%(ReferenceCopyLocalPaths.DestinationSubPath)"/>
         </ItemGroup>
     </Target>
 </Project>
