@@ -1,6 +1,6 @@
 <Project>
     <PropertyGroup>
-        <_CelesteModPublicizer_TaskAssembly>$(MSBuildThisFileDirectory)$(MSBuildThisFileName).dll</_CelesteModPublicizer_TaskAssembly>
+        <_CelesteModPublicizer_TaskAssembly>$(MSBuildThisFileDirectory)..\tasks\netstandard2.0\$(MSBuildThisFileName).dll</_CelesteModPublicizer_TaskAssembly>
     </PropertyGroup>
             
     <UsingTask TaskName="PublicizeCelesteTask" AssemblyFile="$(_CelesteModPublicizer_TaskAssembly)" />
@@ -12,10 +12,6 @@
 
         <ItemGroup>
             <ReferencePath Include="@(_PublicizedReference)" />
-
-            <AssemblyAttribute Include="System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute">
-                <_Parameter1>Celeste</_Parameter1>
-            </AssemblyAttribute>
         </ItemGroup>
 
         <PropertyGroup>
