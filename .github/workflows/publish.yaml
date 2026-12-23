@@ -17,4 +17,4 @@ jobs:
       - name: Build
         run: dotnet build CelesteMod.Publicizer/CelesteMod.Publicizer.csproj --configuration Release -p:version=${{env.CURRENT_TAG}}
       - name: Publish
-        run: nuget push CelesteMod.Publicizer/bin/Release/CelesteMod.Publicizer.${{env.CURRENT_TAG}}.nupkg -Source 'https://api.nuget.org/v3/index.json' -ApiKey ${{secrets.NUGET_API_KEY}}
+        run: dotnet nuget push CelesteMod.Publicizer/bin/Release/CelesteMod.Publicizer.${{env.CURRENT_TAG}}.nupkg -Source 'https://api.nuget.org/v3/index.json' -ApiKey ${{secrets.NUGET_API_KEY}}
